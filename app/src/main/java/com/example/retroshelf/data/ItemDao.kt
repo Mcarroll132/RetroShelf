@@ -29,18 +29,19 @@ interface ItemDao {
     // SELECT
     /**
      * Collection list: owned items whose title contains [query], optionally limited to one
-     * category (an empty [category] means all categories).
+     * category (an empty [category] means all categories), in the order given by [sort]
+     * (a SortOrder key).
      */
     @Query(
         "SELECT * FROM items WHERE isWishlist = 0 " +
             "AND (:category = '' OR category = :category) " +
             "AND title LIKE '%' || :query || '%' " +
-            "ORDER BY title COLLATE NOCASE"
+            ORDER_BY
     )
-    fun search(query: String, category: String): Flow<List<ItemEntity>>
+    fun search(query: String, category: String, sort: String): Flow<List<ItemEntity>>
 
-    @Query("SELECT * FROM items WHERE isWishlist = 1 ORDER BY title COLLATE NOCASE")
-    fun observeWishlist(): Flow<List<ItemEntity>>
+    @Query("SELECT * FROM items WHERE isWishlist = 1 " + ORDER_BY)
+    fun observeWishlist(sort: String): Flow<List<ItemEntity>>
 
     @Query("SELECT * FROM items WHERE itemId = :id")
     fun observeById(id: Long): Flow<ItemEntity?>
@@ -66,4 +67,21 @@ interface ItemDao {
             "ORDER BY RANDOM() LIMIT 1"
     )
     suspend fun getRandomOwnedGame(excludeId: Long): ItemEntity?
+
+    companion object {
+        /**
+         * Shared ORDER BY for the lists. Each CASE only applies to its own sort key, so one
+         * query covers every SortOrder:
+         *  1. when sorting by value, items with no value go last (in both directions);
+         *  2. value high to low, or low to high;
+         *  3. title Z to A;
+         *  4. title A to Z, which is the default and also breaks ties for the others.
+         */
+        const val ORDER_BY = "ORDER BY " +
+            "CASE WHEN :sort IN ('VALUE_DESC', 'VALUE_ASC') AND estimatedValue IS NULL THEN 1 ELSE 0 END, " +
+            "CASE WHEN :sort = 'VALUE_DESC' THEN estimatedValue END DESC, " +
+            "CASE WHEN :sort = 'VALUE_ASC' THEN estimatedValue END ASC, " +
+            "CASE WHEN :sort = 'TITLE_DESC' THEN title END COLLATE NOCASE DESC, " +
+            "title COLLATE NOCASE ASC"
+    }
 }

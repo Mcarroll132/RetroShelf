@@ -7,6 +7,8 @@ import com.example.retroshelf.R
 import com.example.retroshelf.data.ItemDao
 import com.example.retroshelf.data.ItemEntity
 import com.example.retroshelf.util.ItemCategory
+import com.example.retroshelf.util.SampleData
+import com.example.retroshelf.util.SortOrder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,11 +35,11 @@ class ItemViewModel(private val dao: ItemDao) : ViewModel() {
 
     // ---- Lists ----
 
-    /** Owned items. The search text and category filter are applied by the SQL query. */
-    fun collection(query: String, category: ItemCategory?): Flow<List<ItemEntity>> =
-        dao.search(query.trim(), category?.key.orEmpty())
+    /** Owned items. The search text, category filter and sort order are all applied by the SQL query. */
+    fun collection(query: String, category: ItemCategory?, sort: SortOrder): Flow<List<ItemEntity>> =
+        dao.search(query.trim(), category?.key.orEmpty(), sort.key)
 
-    fun wishlist(): Flow<List<ItemEntity>> = dao.observeWishlist()
+    fun wishlist(sort: SortOrder): Flow<List<ItemEntity>> = dao.observeWishlist(sort.key)
 
     /** One item; emits null once it has been deleted. */
     fun item(id: Long): Flow<ItemEntity?> = dao.observeById(id)
@@ -56,6 +58,11 @@ class ItemViewModel(private val dao: ItemDao) : ViewModel() {
     /** Undo for delete: puts the same row (same id) back. */
     fun restore(item: ItemEntity) {
         write { dao.insert(item) }
+    }
+
+    /** Fills an empty collection with a few example items so the app can be tried out. */
+    fun addSampleItems() {
+        write { dao.insertAll(SampleData.items()) }
     }
 
     // ---- Helpers ----

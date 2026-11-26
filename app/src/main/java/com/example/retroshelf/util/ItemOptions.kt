@@ -38,6 +38,17 @@ enum class ItemCondition(val key: String, @param:StringRes val label: Int) {
     }
 }
 
+/**
+ * How a list is ordered. The key is passed to the SQL query (see ItemDao), so the database
+ * does the sorting. Items with no estimated value always go last when sorting by value.
+ */
+enum class SortOrder(val key: String, @param:StringRes val label: Int) {
+    TITLE_ASC("TITLE_ASC", R.string.sort_title_asc),
+    TITLE_DESC("TITLE_DESC", R.string.sort_title_desc),
+    VALUE_DESC("VALUE_DESC", R.string.sort_value_desc),
+    VALUE_ASC("VALUE_ASC", R.string.sort_value_asc)
+}
+
 /** Fixed platform list for the dropdown, so the user never has to type a platform name. */
 object Platforms {
     const val OTHER = "Other"
