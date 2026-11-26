@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">RetroShelf</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_collection">Collection</string>
+    <string name="nav_wishlist">Wishlist</string>
+    <string name="nav_stats">Stats</string>
+
+    <!-- General -->
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="error_saving">Could not save the change. Please try again.</string>
+    <string name="undo">Undo</string>
+    <string name="view">View</string>
+    <string name="not_set">Not set</string>
+
+    <!-- Categories and conditions -->
+    <string name="category_game">Game</string>
+    <string name="category_console">Console</string>
+    <string name="category_controller">Controller</string>
+    <string name="category_accessory">Accessory</string>
+    <string name="category_accessory_short">Other</string>
+    <string name="category_games">Games</string>
+    <string name="category_consoles">Consoles</string>
+    <string name="category_controllers">Controllers</string>
+    <string name="category_accessories">Accessories</string>
+    <string name="condition_loose">Loose</string>
+    <string name="condition_boxed">Boxed</string>
+    <string name="condition_complete">Complete in box</string>
+    <string name="condition_sealed">Sealed</string>
+
+    <!-- Collection screen -->
+    <string name="search_collection">Search collection</string>
+    <string name="clear_search">Clear search</string>
+    <string name="filter_all">All</string>
+    <string name="sort_by">Sort by</string>
+    <string name="sort_title_asc">Title A–Z</string>
+    <string name="sort_title_desc">Title Z–A</string>
+    <string name="sort_value_desc">Value: high to low</string>
+    <string name="sort_value_asc">Value: low to high</string>
+    <string name="item_count">Items: %1$d</string>
+    <string name="swipe_delete_hint">Swipe left to delete</string>
+    <!-- Category, then platform, e.g. "Game · SNES" -->
+    <string name="item_line">%1$s · %2$s</string>
+    <string name="item_deleted">Item deleted</string>
+    <string name="add_item">Add item</string>
+    <string name="collection_empty_title">Your shelf is empty</string>
+    <string name="collection_empty_body">Tap + to add your first game, console or controller, or load some examples to try the app.</string>
+    <string name="add_sample_items">Add sample items</string>
+    <string name="no_matches_title">No matches</string>
+    <string name="no_matches_body">Nothing in your collection matches this search or filter.</string>
+
+    <!-- Add / edit item screen -->
+    <string name="edit_item">Edit item</string>
+    <string name="move_to_collection">Move to collection</string>
+    <string name="title_label">Title</string>
+    <string name="platform_label">Platform</string>
+    <string name="condition_label">Condition</string>
+    <string name="price_paid_label">Price paid</string>
+    <string name="estimated_value_label">Est. value</string>
+    <string name="date_acquired_label">Date acquired</string>
+    <string name="pick_date">Pick a date</string>
+    <string name="wishlist_switch">Wishlist item</string>
+    <string name="wishlist_switch_hint">Something you want but do not own yet</string>
+    <string name="notes_label">Notes</string>
+    <string name="save_item">Save</string>
+    <string name="save_changes">Save changes</string>
+    <string name="error_title">Enter a title</string>
+    <string name="error_price">Enter a price of 0 or more</string>
+
+    <!-- Item detail screen -->
+    <string name="item_detail">Item detail</string>
+    <string name="category_label">Category</string>
+    <!-- Platform, then release year, e.g. "SNES (1990)" -->
+    <string name="platform_with_year">%1$s (%2$d)</string>
+    <string name="on_wishlist">On your wishlist</string>
+    <string name="delete_item_title">Delete this item?</string>
+    <string name="delete_item_message">It will be removed from RetroShelf. This cannot be undone.</string>
+
+    <!-- Wishlist screen -->
+    <string name="got_it">Got it</string>
+    <string name="add_to_wishlist">Add to wishlist</string>
+    <string name="wishlist_empty_title">Nothing on your wishlist</string>
+    <string name="wishlist_empty_body">Add the games and hardware you are still hunting for.</string>
+
+    <!-- Statistics screen -->
+    <string name="statistics">Statistics</string>
+    <string name="stat_items">Items</string>
+    <string name="stat_spent">Spent</string>
+    <string name="stat_value">Value</string>
+    <string name="items_per_platform">Items per platform</string>
+    <!-- Platform, then number of items, e.g. "SNES: 2" -->
+    <string name="platform_count">%1$s: %2$d</string>
+    <string name="chart_description">Bar chart of the number of items you own on each platform</string>
+    <string name="chart_hint">Tap a bar to see its count</string>
+    <string name="stats_empty_title">No statistics yet</string>
+    <string name="stats_empty_body">Add items to your collection to see totals and a chart here.</string>
+    <string name="shake_title">Can\'t decide what to play?</string>
+    <string name="shake_body">Shake your phone and RetroShelf will pick a game for you.</string>
+    <string name="shake_body_no_sensor">Let RetroShelf pick a game for you.</string>
+    <string name="pick_random_game">Pick a random game</string>
+    <string name="play_this_tonight">Play this tonight</string>
+    <string name="shake_again_hint">Shake again for another suggestion</string>
+    <string name="another">Another</string>
+    <string name="no_games_to_pick">Add a game first</string>
+</resources>
