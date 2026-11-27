@@ -2,6 +2,7 @@ package com.example.retroshelf
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
@@ -31,7 +32,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.retroshelf.data.AppDatabase
 import com.example.retroshelf.model.ItemViewModel
+import com.example.retroshelf.ui.screens.AddEditItemScreen
 import com.example.retroshelf.ui.screens.CollectionScreen
+import com.example.retroshelf.ui.screens.EditorRequest
 import com.example.retroshelf.ui.theme.RetroShelfTheme
 
 class MainActivity : ComponentActivity() {
@@ -55,12 +58,13 @@ private enum class Destination(@param:StringRes val label: Int, val icon: ImageV
 }
 
 /**
- * Navigation, the same way as the labs: an enum value picks the tab's screen.
- * rememberSaveable keeps the selected tab when the phone is rotated.
+ * Navigation, the same way as the labs: an enum value picks the tab's screen. The Add/Edit form
+ * is shown over the tabs while editor is set. rememberSaveable keeps both when the phone is rotated.
  */
 @Composable
 private fun RetroShelfApp(model: ItemViewModel) {
     var selected by rememberSaveable { mutableStateOf(Destination.COLLECTION) }
+    var editor by rememberSaveable { mutableStateOf<EditorRequest?>(null) }
 
     // Database errors from the ViewModel are shown as a snackbar.
     val error by model.error.collectAsStateWithLifecycle()
@@ -73,25 +77,37 @@ private fun RetroShelfApp(model: ItemViewModel) {
         }
     }
 
+    // The phone's Back button closes the form.
+    BackHandler(enabled = editor != null) { editor = null }
+
     Box(modifier = Modifier.fillMaxSize()) {
-        NavigationSuiteScaffold(
-            navigationSuiteItems = {
-                Destination.entries.forEach { destination ->
-                    item(
-                        selected = selected == destination,
-                        onClick = { selected = destination },
-                        icon = { Icon(destination.icon, contentDescription = null) },
-                        label = { Text(stringResource(destination.label)) }
+        val request = editor
+        when {
+            request != null -> AddEditItemScreen(
+                model = model,
+                request = request,
+                onDone = { editor = null }
+            )
+
+            else -> NavigationSuiteScaffold(
+                navigationSuiteItems = {
+                    Destination.entries.forEach { destination ->
+                        item(
+                            selected = selected == destination,
+                            onClick = { selected = destination },
+                            icon = { Icon(destination.icon, contentDescription = null) },
+                            label = { Text(stringResource(destination.label)) }
+                        )
+                    }
+                }
+            ) {
+                when (selected) {
+                    Destination.COLLECTION -> CollectionScreen(
+                        model = model,
+                        onAddItem = { editor = EditorRequest() },
+                        onOpenItem = { /* The details screen comes next. */ }
                     )
                 }
-            }
-        ) {
-            when (selected) {
-                Destination.COLLECTION -> CollectionScreen(
-                    model = model,
-                    onAddItem = { /* The Add screen comes next. */ },
-                    onOpenItem = { /* The details screen comes next. */ }
-                )
             }
         }
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
