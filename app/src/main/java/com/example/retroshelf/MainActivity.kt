@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SportsEsports
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -35,6 +36,8 @@ import com.example.retroshelf.model.ItemViewModel
 import com.example.retroshelf.ui.screens.AddEditItemScreen
 import com.example.retroshelf.ui.screens.CollectionScreen
 import com.example.retroshelf.ui.screens.EditorRequest
+import com.example.retroshelf.ui.screens.ItemDetailScreen
+import com.example.retroshelf.ui.screens.WishlistScreen
 import com.example.retroshelf.ui.theme.RetroShelfTheme
 
 class MainActivity : ComponentActivity() {
@@ -54,16 +57,19 @@ class MainActivity : ComponentActivity() {
 
 /** The tabs in the navigation bar. */
 private enum class Destination(@param:StringRes val label: Int, val icon: ImageVector) {
-    COLLECTION(R.string.nav_collection, Icons.Default.SportsEsports)
+    COLLECTION(R.string.nav_collection, Icons.Default.SportsEsports),
+    WISHLIST(R.string.nav_wishlist, Icons.Default.Star)
 }
 
 /**
- * Navigation, the same way as the labs: an enum value picks the tab's screen. The Add/Edit form
- * is shown over the tabs while editor is set. rememberSaveable keeps both when the phone is rotated.
+ * Navigation, the same way as the labs: an enum value picks the tab's screen. An item's details
+ * and the Add/Edit form are shown over the tabs while openItemId / editor are set.
+ * rememberSaveable keeps all three when the phone is rotated.
  */
 @Composable
 private fun RetroShelfApp(model: ItemViewModel) {
     var selected by rememberSaveable { mutableStateOf(Destination.COLLECTION) }
+    var openItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editor by rememberSaveable { mutableStateOf<EditorRequest?>(null) }
 
     // Database errors from the ViewModel are shown as a snackbar.
@@ -77,16 +83,25 @@ private fun RetroShelfApp(model: ItemViewModel) {
         }
     }
 
-    // The phone's Back button closes the form.
+    // The phone's Back button closes the top screen first.
     BackHandler(enabled = editor != null) { editor = null }
+    BackHandler(enabled = editor == null && openItemId != null) { openItemId = null }
 
     Box(modifier = Modifier.fillMaxSize()) {
         val request = editor
+        val itemId = openItemId
         when {
             request != null -> AddEditItemScreen(
                 model = model,
                 request = request,
                 onDone = { editor = null }
+            )
+
+            itemId != null -> ItemDetailScreen(
+                model = model,
+                itemId = itemId,
+                onBack = { openItemId = null },
+                onEdit = { id -> editor = EditorRequest(itemId = id) }
             )
 
             else -> NavigationSuiteScaffold(
@@ -105,7 +120,14 @@ private fun RetroShelfApp(model: ItemViewModel) {
                     Destination.COLLECTION -> CollectionScreen(
                         model = model,
                         onAddItem = { editor = EditorRequest() },
-                        onOpenItem = { /* The details screen comes next. */ }
+                        onOpenItem = { id -> openItemId = id }
+                    )
+
+                    Destination.WISHLIST -> WishlistScreen(
+                        model = model,
+                        onAddWishlistItem = { editor = EditorRequest(wishlist = true) },
+                        onGotIt = { id -> editor = EditorRequest(itemId = id, gotIt = true) },
+                        onOpenItem = { id -> openItemId = id }
                     )
                 }
             }
