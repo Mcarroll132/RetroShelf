@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import com.example.retroshelf.ui.screens.AddEditItemScreen
 import com.example.retroshelf.ui.screens.CollectionScreen
 import com.example.retroshelf.ui.screens.EditorRequest
 import com.example.retroshelf.ui.screens.ItemDetailScreen
+import com.example.retroshelf.ui.screens.StatsScreen
 import com.example.retroshelf.ui.screens.WishlistScreen
 import com.example.retroshelf.ui.theme.RetroShelfTheme
 
@@ -58,7 +60,8 @@ class MainActivity : ComponentActivity() {
 /** The tabs in the navigation bar. */
 private enum class Destination(@param:StringRes val label: Int, val icon: ImageVector) {
     COLLECTION(R.string.nav_collection, Icons.Default.SportsEsports),
-    WISHLIST(R.string.nav_wishlist, Icons.Default.Star)
+    WISHLIST(R.string.nav_wishlist, Icons.Default.Star),
+    STATS(R.string.nav_stats, Icons.Default.BarChart)
 }
 
 /**
@@ -127,6 +130,11 @@ private fun RetroShelfApp(model: ItemViewModel) {
                         model = model,
                         onAddWishlistItem = { editor = EditorRequest(wishlist = true) },
                         onGotIt = { id -> editor = EditorRequest(itemId = id, gotIt = true) },
+                        onOpenItem = { id -> openItemId = id }
+                    )
+
+                    Destination.STATS -> StatsScreen(
+                        model = model,
                         onOpenItem = { id -> openItemId = id }
                     )
                 }
