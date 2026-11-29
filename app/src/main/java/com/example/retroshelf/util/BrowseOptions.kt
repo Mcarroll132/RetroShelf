@@ -1,5 +1,7 @@
 package com.example.retroshelf.util
 
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB / Twitch network code in this file.
+
 import androidx.annotation.StringRes
 import com.example.retroshelf.R
 

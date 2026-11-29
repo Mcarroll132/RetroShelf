@@ -1,5 +1,7 @@
 package com.example.retroshelf.network
 
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB / Twitch network code in this file.
+
 import com.google.gson.annotations.SerializedName
 import retrofit2.http.POST
 import retrofit2.http.Query

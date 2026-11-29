@@ -1,5 +1,7 @@
 package com.example.retroshelf.network
 
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB / Twitch network code in this file.
+
 import com.example.retroshelf.util.BrowseSort
 import com.google.gson.annotations.SerializedName
 import java.time.Instant

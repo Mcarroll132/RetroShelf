@@ -1,5 +1,7 @@
 package com.example.retroshelf.ui.screens
 
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB "Look up" part of this file.
+
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box

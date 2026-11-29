@@ -1,5 +1,7 @@
 package com.example.retroshelf.network
 
+// Reference: GenAI (Claude, Anthropic) helped write these IGDB unit tests.
+
 import com.example.retroshelf.util.BrowseSort
 import com.example.retroshelf.util.Platforms
 import kotlinx.coroutines.runBlocking

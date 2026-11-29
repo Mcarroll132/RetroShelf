@@ -1,5 +1,7 @@
 package com.example.retroshelf.model
 
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB / Twitch network code in this file.
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
