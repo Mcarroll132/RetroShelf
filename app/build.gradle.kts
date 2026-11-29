@@ -1,7 +1,15 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+}
+
+// The IGDB (Twitch) Client ID and Client Secret are read from local.properties so they never go to GitHub.
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
 }
 
 android {
@@ -19,6 +27,16 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        buildConfigField(
+            "String",
+            "IGDB_CLIENT_ID",
+            "\"${localProperties.getProperty("IGDB_CLIENT_ID", "").trim()}\""
+        )
+        buildConfigField(
+            "String",
+            "IGDB_CLIENT_SECRET",
+            "\"${localProperties.getProperty("IGDB_CLIENT_SECRET", "").trim()}\""
+        )
     }
 
     buildTypes {
@@ -61,7 +79,7 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
-    // Network (Retrofit) and cover images (Coil)
+    // Network: IGDB video game database via Twitch login (Retrofit) and cover images (Coil)
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.gson)
     implementation(libs.coil.compose)

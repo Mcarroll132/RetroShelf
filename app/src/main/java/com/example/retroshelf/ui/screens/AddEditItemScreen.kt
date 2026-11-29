@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.filled.CloudOff
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
@@ -26,6 +31,8 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,6 +47,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,7 +65,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.retroshelf.R
 import com.example.retroshelf.data.ItemEntity
+import com.example.retroshelf.model.GamesViewModel
 import com.example.retroshelf.model.ItemViewModel
+import com.example.retroshelf.model.LookupProblem
+import com.example.retroshelf.network.GameLookupResult
+import com.example.retroshelf.ui.components.ItemThumbnail
 import com.example.retroshelf.ui.components.currentLocale
 import com.example.retroshelf.util.Formatters
 import com.example.retroshelf.util.ItemCategory
@@ -73,7 +85,12 @@ import kotlinx.coroutines.flow.flowOf
 data class EditorRequest(
     val itemId: Long = NEW_ITEM,
     val wishlist: Boolean = false,
-    val gotIt: Boolean = false
+    val gotIt: Boolean = false,
+    // Filled in when a game is opened from the Browse tab.
+    val prefillTitle: String? = null,
+    val prefillYear: Int? = null,
+    val prefillCover: String? = null,
+    val prefillPlatform: String? = null
 ) : Serializable {
     companion object {
         const val NEW_ITEM = 0L
@@ -89,6 +106,7 @@ data class EditorRequest(
 @Composable
 fun AddEditItemScreen(
     model: ItemViewModel,
+    games: GamesViewModel,
     request: EditorRequest,
     onDone: () -> Unit
 ) {
@@ -99,17 +117,19 @@ fun AddEditItemScreen(
     }.collectAsStateWithLifecycle(initialValue = null)
 
     var category by rememberSaveable { mutableStateOf(ItemCategory.GAME) }
-    var title by rememberSaveable { mutableStateOf("") }
-    var platform by rememberSaveable { mutableStateOf(Platforms.all.first()) }
+    var title by rememberSaveable { mutableStateOf(request.prefillTitle.orEmpty()) }
+    var platform by rememberSaveable {
+        mutableStateOf(request.prefillPlatform?.takeIf { it in Platforms.all } ?: Platforms.all.first())
+    }
     var condition by rememberSaveable { mutableStateOf(ItemCondition.LOOSE) }
     var pricePaid by rememberSaveable { mutableStateOf("") }
     var estimatedValue by rememberSaveable { mutableStateOf("") }
     var dateMillis by rememberSaveable { mutableStateOf(Formatters.todayMillis()) }
     var isWishlist by rememberSaveable { mutableStateOf(request.wishlist) }
     var notes by rememberSaveable { mutableStateOf("") }
-    var releaseYear by rememberSaveable { mutableStateOf<Int?>(null) }
-    var coverUrl by rememberSaveable { mutableStateOf<String?>(null) }
-    // Set after the first Save attempt so an empty title is only flagged then.
+    var releaseYear by rememberSaveable { mutableStateOf(request.prefillYear) }
+    var coverUrl by rememberSaveable { mutableStateOf(request.prefillCover) }
+    // Set after the first Save or Look up attempt so an empty title is only flagged then.
     var showTitleError by rememberSaveable { mutableStateOf(false) }
 
     // Editing: copy the stored item into the fields once, when it has loaded.
@@ -138,6 +158,19 @@ fun AddEditItemScreen(
     val pricePaidError = pricePaid.isNotBlank() && pricePaidValue == null
     val estimatedValueError = estimatedValue.isNotBlank() && estimatedValueValue == null
     val titleError = showTitleError && title.isBlank()
+
+    // ---- Network feature: Look up (IGDB) ----
+    val lookupResults by games.lookupResults.collectAsStateWithLifecycle()
+    val lookupLoading by games.lookupLoading.collectAsStateWithLifecycle()
+    val lookupProblem by games.lookupProblem.collectAsStateWithLifecycle()
+    // Leaving the form clears its lookup results and message, so the next form starts clean.
+    DisposableEffect(Unit) {
+        onDispose {
+            games.clearLookupResults()
+            games.clearLookupProblem()
+        }
+    }
+    // ---- End of Look up ----
 
     /** Validates the form, then INSERTs a new item or UPDATEs the existing one. */
     fun save() {
@@ -231,20 +264,24 @@ fun AddEditItemScreen(
                 }
             }
 
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it },
-                label = { Text(stringResource(R.string.title_label)) },
-                isError = titleError,
-                supportingText = if (titleError) {
-                    { Text(stringResource(R.string.error_title)) }
-                } else null,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.Words,
-                    imeAction = ImeAction.Done
-                ),
-                modifier = Modifier.fillMaxWidth()
+            TitleAndLookup(
+                title = title,
+                onTitleChange = {
+                    title = it
+                    // Typing a new title clears a lookup message that belonged to the old one.
+                    games.clearLookupProblem()
+                },
+                titleError = titleError,
+                // The online lookup only knows about games.
+                canLookUp = category == ItemCategory.GAME,
+                lookupLoading = lookupLoading,
+                lookupProblem = lookupProblem,
+                onLookUp = {
+                    if (title.isBlank()) showTitleError = true else games.lookUp(title)
+                },
+                category = category,
+                coverUrl = coverUrl,
+                releaseYear = releaseYear
             )
 
             DropdownField(
@@ -320,6 +357,21 @@ fun AddEditItemScreen(
             }
         }
     }
+
+    if (lookupResults.isNotEmpty()) {
+        LookupResultsDialog(
+            results = lookupResults,
+            onPick = { game ->
+                // Fills the form from the game the user picked.
+                title = game.title
+                releaseYear = game.releaseYear
+                coverUrl = game.coverUrl
+                platform = Platforms.firstKnown(game.platforms) ?: platform
+                games.clearLookupResults()
+            },
+            onDismiss = games::clearLookupResults
+        )
+    }
 }
 
 /** Blank or invalid text gives null; prices must be 0 or more (and not absurdly large). */
@@ -327,6 +379,97 @@ private fun priceOrNull(text: String): Double? =
     Formatters.parseDecimal(text)?.takeIf { it >= 0 && it <= MAX_PRICE }
 
 private const val MAX_PRICE = 1_000_000.0
+
+/** Title field with the "Look up" button (network feature) and its result or error message. */
+@Composable
+private fun TitleAndLookup(
+    title: String,
+    onTitleChange: (String) -> Unit,
+    titleError: Boolean,
+    canLookUp: Boolean,
+    lookupLoading: Boolean,
+    lookupProblem: LookupProblem?,
+    onLookUp: () -> Unit,
+    category: ItemCategory,
+    coverUrl: String?,
+    releaseYear: Int?
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = title,
+                onValueChange = onTitleChange,
+                label = { Text(stringResource(R.string.title_label)) },
+                isError = titleError,
+                supportingText = if (titleError) {
+                    { Text(stringResource(R.string.error_title)) }
+                } else null,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    imeAction = ImeAction.Done
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            if (canLookUp) {
+                FilledTonalButton(
+                    onClick = onLookUp,
+                    enabled = !lookupLoading,
+                    // Lines the button up with the text field box (below its floating label).
+                    modifier = Modifier.padding(top = 8.dp).heightIn(min = 56.dp)
+                ) {
+                    if (lookupLoading) {
+                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                    } else {
+                        Icon(
+                            imageVector = Icons.Default.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Text(stringResource(R.string.look_up), modifier = Modifier.padding(start = 6.dp))
+                }
+            }
+        }
+
+        lookupProblem?.let { problem ->
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.CloudOff,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                    tint = MaterialTheme.colorScheme.error
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = stringResource(
+                        when (problem) {
+                            LookupProblem.NO_RESULTS -> R.string.lookup_no_results
+                            LookupProblem.UNAVAILABLE -> R.string.lookup_unavailable
+                            LookupProblem.MISSING_KEY -> R.string.lookup_missing_key
+                        }
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+        }
+
+        // Shows what the lookup filled in, so the user can see it worked.
+        if (coverUrl != null || releaseYear != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ItemThumbnail(category = category, coverUrl = coverUrl, size = 40.dp)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    text = releaseYear?.let { stringResource(R.string.lookup_filled_year, it) }
+                        ?: stringResource(R.string.lookup_filled),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun PriceField(
@@ -453,4 +596,62 @@ private fun DateField(dateMillis: Long, onDateChange: (Long) -> Unit) {
             DatePicker(state = pickerState)
         }
     }
+}
+
+/** Games found by the online lookup. Picking one fills in the form. */
+@Composable
+private fun LookupResultsDialog(
+    results: List<GameLookupResult>,
+    onPick: (GameLookupResult) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.lookup_pick_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                results.forEach { game ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button) { onPick(game) }
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        ItemThumbnail(
+                            category = ItemCategory.GAME,
+                            coverUrl = game.coverUrl,
+                            size = 48.dp
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(text = game.title, style = MaterialTheme.typography.bodyLarge)
+                            val details = listOfNotNull(
+                                game.releaseYear?.toString(),
+                                game.platforms.take(3).joinToString(", ").ifBlank { null }
+                            ).joinToString(" · ")
+                            if (details.isNotBlank()) {
+                                Text(
+                                    text = details,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider()
+                }
+                // Credit the source of the game data wherever it is shown.
+                Text(
+                    text = stringResource(R.string.igdb_credit),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 10.dp)
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        }
+    )
 }

@@ -58,6 +58,7 @@
     <string name="edit_item">Edit item</string>
     <string name="move_to_collection">Move to collection</string>
     <string name="title_label">Title</string>
+    <string name="look_up">Look up</string>
     <string name="platform_label">Platform</string>
     <string name="condition_label">Condition</string>
     <string name="price_paid_label">Price paid</string>
@@ -71,6 +72,29 @@
     <string name="save_changes">Save changes</string>
     <string name="error_title">Enter a title</string>
     <string name="error_price">Enter a price of 0 or more</string>
+    <string name="lookup_pick_title">Pick your game</string>
+    <string name="lookup_no_results">No results. Fill in the details yourself.</string>
+    <string name="lookup_unavailable">Lookup unavailable. Check your connection, or fill in the details yourself.</string>
+    <string name="lookup_missing_key">Lookup is not set up: add IGDB_CLIENT_ID and IGDB_CLIENT_SECRET to local.properties.</string>
+    <string name="lookup_filled">Cover added from the lookup</string>
+    <string name="lookup_filled_year">Cover and release year (%1$d) added from the lookup</string>
+    <string name="igdb_credit">Game data from IGDB.com</string>
+    <string name="nav_browse">Browse</string>
+    <string name="browse_title">Browse IGDB</string>
+    <string name="browse_all_platforms">All retro</string>
+    <string name="browse_sort_popular">Most popular</string>
+    <string name="browse_sort_rating_desc">Rating: high to low</string>
+    <string name="browse_sort_rating_asc">Rating: low to high</string>
+    <string name="browse_sort_newest">Release date: newest first</string>
+    <string name="browse_sort_oldest">Release date: oldest first</string>
+    <string name="browse_added">Added %1$s to your wishlist</string>
+    <string name="undo_add">Undo</string>
+    <string name="browse_empty_title">No games found</string>
+    <string name="browse_empty_body">Try another platform or sort order.</string>
+    <string name="browse_unavailable_title">Can\'t reach IGDB</string>
+    <string name="browse_unavailable_body">Check your connection and try again.</string>
+    <string name="browse_end">That\'s every game IGDB has for this filter.</string>
+    <string name="retry">Try again</string>
 
     <!-- Item detail screen -->
     <string name="item_detail">Item detail</string>

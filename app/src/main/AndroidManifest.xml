@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Network: IGDB game lookup (signed in through Twitch) and cover images. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- Sensor: the accelerometer is used for "shake to pick a game" but the app works without it. -->
     <uses-feature
         android:name="android.hardware.sensor.accelerometer"

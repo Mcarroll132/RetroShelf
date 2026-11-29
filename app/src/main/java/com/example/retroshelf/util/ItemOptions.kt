@@ -61,6 +61,50 @@ object Platforms {
         "Atari 2600", "Commodore / Amiga", "PC", OTHER
     )
 
+    /** IGDB platform names that are spelled differently in our dropdown. */
+    private val igdbAliases = mapOf(
+        "Nintendo Entertainment System" to "NES",
+        "Family Computer" to "NES",
+        "Super Nintendo Entertainment System" to "SNES",
+        "Super Famicom" to "SNES",
+        "Nintendo GameCube" to "GameCube",
+        "Sega Master System/Mark III" to "SEGA Master System",
+        "Sega Mega Drive/Genesis" to "Mega Drive",
+        "Sega Saturn" to "SEGA Saturn",
+        "Sega Game Gear" to "Game Gear",
+        "PlayStation Portable" to "PSP",
+        "Amiga" to "Commodore / Amiga",
+        "Commodore C64/128/MAX" to "Commodore / Amiga",
+        "PC (Microsoft Windows)" to "PC",
+        "DOS" to "PC"
+    )
+
+    /** Picks the first platform IGDB lists for a game that is also in our dropdown. */
+    fun firstKnown(igdbNames: List<String>): String? =
+        igdbNames.map { igdbAliases[it] ?: it }.firstOrNull { it in all && it != OTHER }
+
+    /** IGDB platform ids behind each dropdown platform, used to filter the Browse screen. */
+    private val igdbPlatformIds: Map<String, List<Int>> = mapOf(
+        "NES" to listOf(18), "SNES" to listOf(19), "Nintendo 64" to listOf(4),
+        "GameCube" to listOf(21), "Wii" to listOf(5), "Game Boy" to listOf(33),
+        "Game Boy Color" to listOf(22), "Game Boy Advance" to listOf(24), "Nintendo DS" to listOf(20),
+        "SEGA Master System" to listOf(64), "Mega Drive" to listOf(29), "SEGA Saturn" to listOf(32),
+        "Dreamcast" to listOf(23), "Game Gear" to listOf(35), "PlayStation" to listOf(7),
+        "PlayStation 2" to listOf(8), "PSP" to listOf(38), "Xbox" to listOf(11),
+        "Atari 2600" to listOf(59), "Commodore / Amiga" to listOf(16, 15),
+        // DOS plus Windows; "All" below leaves Windows out so modern PC games do not take over.
+        "PC" to listOf(13, 6)
+    )
+    private const val IGDB_WINDOWS = 6
+
+    /** Platforms offered as filter chips on the Browse screen (every dropdown platform except Other). */
+    val browsable: List<String> get() = all.filter { it in igdbPlatformIds }
+
+    /** IGDB platform ids for one platform, or for every retro platform when [platform] is null. */
+    fun igdbIdsFor(platform: String?): List<Int> =
+        if (platform == null) igdbPlatformIds.values.flatten().filter { it != IGDB_WINDOWS }
+        else igdbPlatformIds[platform].orEmpty()
+
     private val shortNames = mapOf(
         "Nintendo 64" to "N64", "GameCube" to "GC", "Game Boy" to "GB", "Game Boy Color" to "GBC",
         "Game Boy Advance" to "GBA", "Nintendo DS" to "DS", "SEGA Master System" to "SMS",

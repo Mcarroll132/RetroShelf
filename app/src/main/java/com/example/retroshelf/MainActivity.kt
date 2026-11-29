@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
@@ -33,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.retroshelf.data.AppDatabase
+import com.example.retroshelf.model.GamesViewModel
 import com.example.retroshelf.model.ItemViewModel
 import com.example.retroshelf.ui.screens.AddEditItemScreen
+import com.example.retroshelf.ui.screens.BrowseScreen
 import com.example.retroshelf.ui.screens.CollectionScreen
 import com.example.retroshelf.ui.screens.EditorRequest
 import com.example.retroshelf.ui.screens.ItemDetailScreen
@@ -49,9 +52,10 @@ class MainActivity : ComponentActivity() {
         val database = AppDatabase.getInstance(applicationContext)
         setContent {
             RetroShelfTheme {
-                // One ViewModel shared by every screen, as in the Room labs.
+                // One shared ViewModel for the Room screens and one for IGDB, as in the Room labs.
                 val model: ItemViewModel = viewModel(factory = ItemViewModel.Factory(database.itemDao()))
-                RetroShelfApp(model)
+                val games: GamesViewModel = viewModel(factory = GamesViewModel.Factory(database.itemDao()))
+                RetroShelfApp(model, games)
             }
         }
     }
@@ -61,6 +65,7 @@ class MainActivity : ComponentActivity() {
 private enum class Destination(@param:StringRes val label: Int, val icon: ImageVector) {
     COLLECTION(R.string.nav_collection, Icons.Default.SportsEsports),
     WISHLIST(R.string.nav_wishlist, Icons.Default.Star),
+    BROWSE(R.string.nav_browse, Icons.Default.Explore),
     STATS(R.string.nav_stats, Icons.Default.BarChart)
 }
 
@@ -70,7 +75,7 @@ private enum class Destination(@param:StringRes val label: Int, val icon: ImageV
  * rememberSaveable keeps all three when the phone is rotated.
  */
 @Composable
-private fun RetroShelfApp(model: ItemViewModel) {
+private fun RetroShelfApp(model: ItemViewModel, games: GamesViewModel) {
     var selected by rememberSaveable { mutableStateOf(Destination.COLLECTION) }
     var openItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editor by rememberSaveable { mutableStateOf<EditorRequest?>(null) }
@@ -96,6 +101,7 @@ private fun RetroShelfApp(model: ItemViewModel) {
         when {
             request != null -> AddEditItemScreen(
                 model = model,
+                games = games,
                 request = request,
                 onDone = { editor = null }
             )
@@ -131,6 +137,19 @@ private fun RetroShelfApp(model: ItemViewModel) {
                         onAddWishlistItem = { editor = EditorRequest(wishlist = true) },
                         onGotIt = { id -> editor = EditorRequest(itemId = id, gotIt = true) },
                         onOpenItem = { id -> openItemId = id }
+                    )
+
+                    Destination.BROWSE -> BrowseScreen(
+                        games = games,
+                        onOpenGame = { game, platform ->
+                            editor = EditorRequest(
+                                wishlist = true,
+                                prefillTitle = game.title,
+                                prefillYear = game.releaseYear,
+                                prefillCover = game.coverUrl,
+                                prefillPlatform = platform
+                            )
+                        }
                     )
 
                     Destination.STATS -> StatsScreen(
