@@ -1,5 +1,11 @@
 package com.example.retroshelf.ui.screens
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -49,6 +56,7 @@ import com.example.retroshelf.data.CollectionTotals
 import com.example.retroshelf.data.ItemEntity
 import com.example.retroshelf.data.PlatformCount
 import com.example.retroshelf.model.ItemViewModel
+import com.example.retroshelf.sensors.RegisterSensors
 import com.example.retroshelf.ui.components.ChartBar
 import com.example.retroshelf.ui.components.ItemThumbnail
 import com.example.retroshelf.ui.components.MessageState
@@ -57,8 +65,9 @@ import com.example.retroshelf.ui.components.currentLocale
 import com.example.retroshelf.util.Formatters
 import com.example.retroshelf.util.ItemCategory
 import com.example.retroshelf.util.Platforms
+import kotlin.math.sqrt
 
-/** Totals, a chart of items per platform, and "pick a random game". */
+/** Totals, a chart of items per platform, and "shake to pick a random game". */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatsScreen(
@@ -73,8 +82,33 @@ fun StatsScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val noGamesText = stringResource(R.string.no_games_to_pick)
 
-    // The shake sensor is added next; until then only the button is offered.
-    val shakeAvailable = false
+    // ---- Sensor feature: shake the phone to pick a random game (same pattern as the sensors lab) ----
+    val context = LocalContext.current
+    val manager = remember(context) { context.getSystemService(Context.SENSOR_SERVICE) as SensorManager }
+    val accelerometer = remember(manager) { manager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) }
+    // Phones without an accelerometer only get the button.
+    val shakeAvailable = accelerometer != null
+    val listener = remember(manager) {
+        object : SensorEventListener {
+            private var lastShakeAt = 0L
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+
+            override fun onSensorChanged(event: SensorEvent) {
+                val (x, y, z) = event.values
+                // 1.0 means the phone is still (gravity only); a shake pushes it well above that.
+                val gForce = sqrt(x * x + y * y + z * z) / SensorManager.GRAVITY_EARTH
+                val now = SystemClock.elapsedRealtime()
+                if (gForce > SHAKE_THRESHOLD_G && now - lastShakeAt > MIN_SHAKE_GAP_MS) {
+                    lastShakeAt = now
+                    model.pickRandomGame()
+                }
+            }
+        }
+    }
+    val sensors = remember(accelerometer) { listOf(accelerometer) }
+    RegisterSensors(manager, sensors, listener)
+    // ---- End of sensor feature ----
 
     LaunchedEffect(noGamesToPick) {
         if (noGamesToPick) {
@@ -299,3 +333,9 @@ private fun SuggestedGameDialog(
         }
     )
 }
+
+/** How hard the phone must be shaken, in g (1 g = gravity alone). */
+private const val SHAKE_THRESHOLD_G = 2.5f
+
+/** At most one pick per second, so one shake does not pick several games. */
+private const val MIN_SHAKE_GAP_MS = 1000L
