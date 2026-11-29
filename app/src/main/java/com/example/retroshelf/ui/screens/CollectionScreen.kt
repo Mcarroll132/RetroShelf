@@ -52,6 +52,7 @@ import com.example.retroshelf.R
 import com.example.retroshelf.data.ItemEntity
 import com.example.retroshelf.model.ItemViewModel
 import com.example.retroshelf.ui.components.ItemCard
+import com.example.retroshelf.ui.components.LanguageMenu
 import com.example.retroshelf.ui.components.MessageState
 import com.example.retroshelf.ui.components.SortMenu
 import com.example.retroshelf.ui.components.SwipeToDelete
@@ -111,7 +112,10 @@ fun CollectionScreen(
                         tint = MaterialTheme.colorScheme.primary
                     )
                 },
-                actions = { SortMenu(selected = sort, onSelect = { sort = it }) }
+                actions = {
+                    SortMenu(selected = sort, onSelect = { sort = it })
+                    LanguageMenu()
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },

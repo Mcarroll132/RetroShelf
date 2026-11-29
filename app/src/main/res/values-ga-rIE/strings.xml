@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom navigation -->
+    <string name="nav_collection">Bailiúchán</string>
+    <string name="nav_wishlist">Liosta mianta</string>
+    <string name="nav_stats">Staitisticí</string>
+
+    <!-- General -->
+    <string name="back">Siar</string>
+    <string name="cancel">Cealaigh</string>
+    <string name="ok">OK</string>
+    <string name="delete">Scrios</string>
+    <string name="edit">Cuir in eagar</string>
+    <string name="error_saving">Níorbh fhéidir an t-athrú a shábháil. Bain triail eile as.</string>
+    <string name="undo">Cealaigh an scriosadh</string>
+    <string name="view">Féach</string>
+    <string name="not_set">Gan socrú</string>
+    <string name="more_options">Tuilleadh roghanna</string>
+    <string name="language">Teanga</string>
+    <string name="language_english">English</string>
+    <string name="language_irish">Gaeilge</string>
+    <string name="language_system">Teanga an ghutháin</string>
+
+    <!-- Categories and conditions -->
+    <string name="category_game">Cluiche</string>
+    <string name="category_console">Consól</string>
+    <string name="category_controller">Rialtán</string>
+    <string name="category_accessory">Oiriúint</string>
+    <string name="category_accessory_short">Eile</string>
+    <string name="category_games">Cluichí</string>
+    <string name="category_consoles">Consóil</string>
+    <string name="category_controllers">Rialtáin</string>
+    <string name="category_accessories">Oiriúintí</string>
+    <string name="condition_loose">Gan bhosca</string>
+    <string name="condition_boxed">I mbosca</string>
+    <string name="condition_complete">Iomlán i mbosca</string>
+    <string name="condition_sealed">Séalaithe</string>
+
+    <!-- Collection screen -->
+    <string name="search_collection">Cuardaigh an bailiúchán</string>
+    <string name="clear_search">Glan an cuardach</string>
+    <string name="filter_all">Gach rud</string>
+    <string name="sort_by">Sórtáil de réir</string>
+    <string name="sort_title_asc">Teideal A–Z</string>
+    <string name="sort_title_desc">Teideal Z–A</string>
+    <string name="sort_value_desc">Luach: is airde ar dtús</string>
+    <string name="sort_value_asc">Luach: is ísle ar dtús</string>
+    <string name="item_count">Míreanna: %1$d</string>
+    <string name="swipe_delete_hint">Svaidhpeáil ar chlé le scriosadh</string>
+    <string name="item_line">%1$s · %2$s</string>
+    <string name="item_deleted">Scriosadh an mhír</string>
+    <string name="add_item">Cuir mír leis</string>
+    <string name="collection_empty_title">Tá do sheilf folamh</string>
+    <string name="collection_empty_body">Tapáil + chun do chéad chluiche, consól nó rialtán a chur leis, nó lódáil samplaí chun an aip a thriail.</string>
+    <string name="add_sample_items">Cuir míreanna samplacha leis</string>
+    <string name="no_matches_title">Gan torthaí</string>
+    <string name="no_matches_body">Níl aon rud i do bhailiúchán a mheaitseálann an cuardach nó an scagaire seo.</string>
+
+    <!-- Add / edit item screen -->
+    <string name="edit_item">Cuir mír in eagar</string>
+    <string name="move_to_collection">Bog go dtí an bailiúchán</string>
+    <string name="title_label">Teideal</string>
+    <string name="look_up">Cuardaigh</string>
+    <string name="platform_label">Ardán</string>
+    <string name="condition_label">Riocht</string>
+    <string name="price_paid_label">Praghas íoctha</string>
+    <string name="estimated_value_label">Luach measta</string>
+    <string name="date_acquired_label">Dáta a fuarthas</string>
+    <string name="pick_date">Roghnaigh dáta</string>
+    <string name="wishlist_switch">Mír liosta mianta</string>
+    <string name="wishlist_switch_hint">Rud atá uait ach nach leat fós</string>
+    <string name="notes_label">Nótaí</string>
+    <string name="save_item">Sábháil</string>
+    <string name="save_changes">Sábháil na hathruithe</string>
+    <string name="error_title">Cuir teideal isteach</string>
+    <string name="error_price">Cuir praghas 0 nó níos mó isteach</string>
+    <string name="lookup_pick_title">Roghnaigh do chluiche</string>
+    <string name="lookup_no_results">Gan torthaí. Líon na sonraí isteach tú féin.</string>
+    <string name="lookup_unavailable">Níl an cuardach ar fáil. Seiceáil do nasc, nó líon na sonraí isteach tú féin.</string>
+    <string name="lookup_missing_key">Níl an cuardach socraithe: cuir IGDB_CLIENT_ID agus IGDB_CLIENT_SECRET le local.properties.</string>
+    <string name="lookup_filled">Cuireadh an clúdach leis ón gcuardach</string>
+    <string name="lookup_filled_year">Cuireadh an clúdach agus bliain eisiúna (%1$d) leis ón gcuardach</string>
+    <string name="igdb_credit">Sonraí cluichí ó IGDB.com</string>
+    <string name="nav_browse">Brabhsáil</string>
+    <string name="browse_title">Brabhsáil IGDB</string>
+    <string name="browse_all_platforms">Gach ardán</string>
+    <string name="browse_sort_popular">Is mó tóir ar dtús</string>
+    <string name="browse_sort_rating_desc">Rátáil: is airde ar dtús</string>
+    <string name="browse_sort_rating_asc">Rátáil: is ísle ar dtús</string>
+    <string name="browse_sort_newest">Dáta eisiúna: is nuaí ar dtús</string>
+    <string name="browse_sort_oldest">Dáta eisiúna: is sine ar dtús</string>
+    <string name="browse_added">Cuireadh %1$s le do liosta mianta</string>
+    <string name="undo_add">Cealaigh</string>
+    <string name="browse_empty_title">Níor aimsíodh aon chluiche</string>
+    <string name="browse_empty_body">Bain triail as ardán nó ord eile.</string>
+    <string name="browse_unavailable_title">Ní féidir teacht ar IGDB</string>
+    <string name="browse_unavailable_body">Seiceáil do nasc agus bain triail eile as.</string>
+    <string name="browse_end">Sin gach cluiche atá ag IGDB don scagaire seo.</string>
+    <string name="retry">Bain triail eile as</string>
+
+    <!-- Item detail screen -->
+    <string name="item_detail">Sonraí na míre</string>
+    <string name="category_label">Catagóir</string>
+    <string name="platform_with_year">%1$s (%2$d)</string>
+    <string name="on_wishlist">Ar do liosta mianta</string>
+    <string name="delete_item_title">Scrios an mhír seo?</string>
+    <string name="delete_item_message">Bainfear de RetroShelf í. Ní féidir é seo a chealú.</string>
+
+    <!-- Wishlist screen -->
+    <string name="got_it">Fuair mé é</string>
+    <string name="add_to_wishlist">Cuir leis an liosta mianta</string>
+    <string name="wishlist_empty_title">Níl aon rud ar do liosta mianta</string>
+    <string name="wishlist_empty_body">Cuir leis na cluichí agus na crua-earraí atá á lorg agat fós.</string>
+
+    <!-- Statistics screen -->
+    <string name="statistics">Staitisticí</string>
+    <string name="stat_items">Míreanna</string>
+    <string name="stat_spent">Caite</string>
+    <string name="stat_value">Luach</string>
+    <string name="items_per_platform">Míreanna de réir ardáin</string>
+    <string name="platform_count">%1$s: %2$d</string>
+    <string name="chart_description">Barrachairt de líon na míreanna atá agat ar gach ardán</string>
+    <string name="chart_hint">Tapáil barra chun a líon a fheiceáil</string>
+    <string name="stats_empty_title">Gan staitisticí fós</string>
+    <string name="stats_empty_body">Cuir míreanna le do bhailiúchán chun iomláin agus cairt a fheiceáil anseo.</string>
+    <string name="shake_title">Ní féidir leat cluiche a roghnú?</string>
+    <string name="shake_body">Croith do ghuthán agus roghnóidh RetroShelf cluiche duit.</string>
+    <string name="shake_body_no_sensor">Lig do RetroShelf cluiche a roghnú duit.</string>
+    <string name="pick_random_game">Roghnaigh cluiche randamach</string>
+    <string name="play_this_tonight">Imir é seo anocht</string>
+    <string name="shake_again_hint">Croith arís le haghaidh moladh eile</string>
+    <string name="another">Ceann eile</string>
+    <string name="no_games_to_pick">Cuir cluiche leis ar dtús</string>
+</resources>

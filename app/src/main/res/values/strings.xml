@@ -17,6 +17,11 @@
     <string name="undo">Undo</string>
     <string name="view">View</string>
     <string name="not_set">Not set</string>
+    <string name="more_options">More options</string>
+    <string name="language">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_irish">Gaeilge</string>
+    <string name="language_system">Phone language</string>
 
     <!-- Categories and conditions -->
     <string name="category_game">Game</string>
