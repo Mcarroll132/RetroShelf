@@ -1,11 +1,14 @@
 package com.example.retroshelf.ui.screens
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
 import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
 import android.os.SystemClock
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,7 +50,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,6 +64,7 @@ import com.example.retroshelf.ui.components.ItemThumbnail
 import com.example.retroshelf.ui.components.MessageState
 import com.example.retroshelf.ui.components.PlatformBarChart
 import com.example.retroshelf.ui.components.currentLocale
+import com.example.retroshelf.ui.theme.ScoreStyle
 import com.example.retroshelf.util.Formatters
 import com.example.retroshelf.util.ItemCategory
 import com.example.retroshelf.util.Platforms
@@ -187,12 +190,15 @@ private fun TotalsRow(totals: CollectionTotals) {
 
 @Composable
 private fun StatTile(value: String, label: String, modifier: Modifier = Modifier) {
+    // Arcade "score" tile: dark panel, neon outline, big pixel-font number.
     Card(
         modifier = modifier,
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-        )
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.tertiary)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 14.dp, horizontal = 8.dp),
@@ -200,8 +206,8 @@ private fun StatTile(value: String, label: String, modifier: Modifier = Modifier
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
+                style = ScoreStyle,
+                color = MaterialTheme.colorScheme.secondary,
                 maxLines = 1
             )
             Text(text = label, style = MaterialTheme.typography.labelMedium)

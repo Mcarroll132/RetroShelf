@@ -1,5 +1,7 @@
 package com.example.retroshelf.ui.screens
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -57,6 +58,7 @@ import com.example.retroshelf.ui.components.MessageState
 import com.example.retroshelf.ui.components.SortMenu
 import com.example.retroshelf.ui.components.SwipeToDelete
 import com.example.retroshelf.ui.components.currentLocale
+import com.example.retroshelf.ui.theme.PriceStyle
 import com.example.retroshelf.util.Formatters
 import com.example.retroshelf.util.ItemCategory
 import com.example.retroshelf.util.SortOrder
@@ -103,7 +105,7 @@ fun CollectionScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
+                title = { Text(stringResource(R.string.app_name), color = MaterialTheme.colorScheme.secondary) },
                 navigationIcon = {
                     Icon(
                         imageVector = Icons.Default.SportsEsports,
@@ -120,7 +122,11 @@ fun CollectionScreen(
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
-            FloatingActionButton(onClick = onAddItem) {
+            FloatingActionButton(
+                onClick = onAddItem,
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            ) {
                 Icon(
                     imageVector = Icons.Default.Add,
                     contentDescription = stringResource(R.string.add_item)
@@ -202,9 +208,9 @@ private fun ValueText(value: Double?) {
     if (value == null) return
     Text(
         text = Formatters.euroWhole(value, currentLocale()),
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.SemiBold,
-        color = MaterialTheme.colorScheme.primary
+        // Shown like an arcade score.
+        style = PriceStyle,
+        color = MaterialTheme.colorScheme.tertiary
     )
 }
 

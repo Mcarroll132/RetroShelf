@@ -1,5 +1,7 @@
 package com.example.retroshelf.ui.components
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
@@ -19,7 +21,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
@@ -39,8 +40,9 @@ fun PlatformBarChart(
 ) {
     if (bars.isEmpty()) return
 
-    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
-    val selectedColor = MaterialTheme.colorScheme.primary
+    // Pink bars; the tapped bar lights up in arcade yellow.
+    val barColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)
+    val selectedColor = MaterialTheme.colorScheme.secondary
     val axisColor = MaterialTheme.colorScheme.outlineVariant
     // Keeps the tap handler pointing at the latest callback without restarting gesture detection.
     val currentOnSelect by rememberUpdatedState(onSelect)
@@ -61,7 +63,8 @@ fun PlatformBarChart(
             val slotWidth = size.width / bars.size
             val barWidth = slotWidth * 0.62f
             val maxValue = bars.maxOf { it.value }.coerceAtLeast(1.0)
-            val corner = CornerRadius(6.dp.toPx(), 6.dp.toPx())
+            // Almost square corners for a blocky, pixel look.
+            val corner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
             val topGap = 8.dp.toPx()
             val usableHeight = size.height - topGap
 
@@ -93,8 +96,7 @@ fun PlatformBarChart(
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.labelSmall,
-                    fontWeight = if (index == selectedIndex) FontWeight.Bold else FontWeight.Normal,
-                    color = if (index == selectedIndex) MaterialTheme.colorScheme.onSurface
+                    color = if (index == selectedIndex) MaterialTheme.colorScheme.secondary
                     else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1
                 )

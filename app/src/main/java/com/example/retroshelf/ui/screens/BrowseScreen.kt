@@ -1,5 +1,9 @@
 package com.example.retroshelf.ui.screens
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+// Reference: GenAI (Claude, Anthropic) helped write the IGDB Browse screen in this file.
+
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +28,7 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -59,6 +64,7 @@ import com.example.retroshelf.model.LookupProblem
 import com.example.retroshelf.network.GameLookupResult
 import com.example.retroshelf.ui.components.ItemThumbnail
 import com.example.retroshelf.ui.components.MessageState
+import com.example.retroshelf.ui.components.categoryColor
 import com.example.retroshelf.util.BrowseSort
 import com.example.retroshelf.util.ItemCategory
 import com.example.retroshelf.util.Platforms
@@ -216,7 +222,14 @@ private fun BrowseGameRow(
     onAdd: () -> Unit,
     onOpen: () -> Unit
 ) {
-    Card(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
+    // Same arcade card as the Collection list: dark panel with a neon (game) border.
+    Card(
+        onClick = onOpen,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        border = BorderStroke(2.dp, categoryColor(ItemCategory.GAME))
+    ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             ItemThumbnail(category = ItemCategory.GAME, coverUrl = game.coverUrl, size = 56.dp)
             Spacer(Modifier.width(12.dp))

@@ -1,7 +1,10 @@
 package com.example.retroshelf
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -15,9 +18,13 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,11 +52,16 @@ import com.example.retroshelf.ui.screens.ItemDetailScreen
 import com.example.retroshelf.ui.screens.StatsScreen
 import com.example.retroshelf.ui.screens.WishlistScreen
 import com.example.retroshelf.ui.theme.RetroShelfTheme
+import com.example.retroshelf.ui.theme.TabLabelStyle
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app is always dark, so the status and navigation bars always use light icons.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
         val database = AppDatabase.getInstance(applicationContext)
         setContent {
             RetroShelfTheme {
@@ -77,6 +90,7 @@ private enum class Destination(@param:StringRes val label: Int, val icon: ImageV
 @Composable
 private fun RetroShelfApp(model: ItemViewModel, games: GamesViewModel) {
     var selected by rememberSaveable { mutableStateOf(Destination.COLLECTION) }
+    val tabColors = arcadeTabColors()
     var openItemId by rememberSaveable { mutableStateOf<Long?>(null) }
     var editor by rememberSaveable { mutableStateOf<EditorRequest?>(null) }
 
@@ -120,10 +134,24 @@ private fun RetroShelfApp(model: ItemViewModel, games: GamesViewModel) {
                             selected = selected == destination,
                             onClick = { selected = destination },
                             icon = { Icon(destination.icon, contentDescription = null) },
-                            label = { Text(stringResource(destination.label)) }
+                            label = {
+                                Text(
+                                    text = stringResource(destination.label),
+                                    style = TabLabelStyle,
+                                    textAlign = TextAlign.Center,
+                                    // Long labels (e.g. "Liosta mianta" in Irish) wrap onto a second line.
+                                    maxLines = 2
+                                )
+                            },
+                            colors = tabColors
                         )
                     }
-                }
+                },
+                // Arcade look: the tab bar (phones) or side rail (tablets) sits on a darker panel.
+                navigationSuiteColors = NavigationSuiteDefaults.colors(
+                    navigationBarContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    navigationRailContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                )
             ) {
                 when (selected) {
                     Destination.COLLECTION -> CollectionScreen(
@@ -162,3 +190,22 @@ private fun RetroShelfApp(model: ItemViewModel, games: GamesViewModel) {
         SnackbarHost(snackbar, modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 96.dp))
     }
 }
+
+/** Selected tab: arcade-yellow icon and label on a dark yellow highlight; others in lavender. */
+@Composable
+private fun arcadeTabColors() = NavigationSuiteDefaults.itemColors(
+    navigationBarItemColors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.secondary,
+        selectedTextColor = MaterialTheme.colorScheme.secondary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    ),
+    navigationRailItemColors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.secondary,
+        selectedTextColor = MaterialTheme.colorScheme.secondary,
+        indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+)

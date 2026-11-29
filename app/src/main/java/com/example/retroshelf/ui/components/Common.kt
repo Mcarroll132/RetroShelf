@@ -1,5 +1,7 @@
 package com.example.retroshelf.ui.components
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
 import android.app.LocaleManager
 import android.os.LocaleList
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +66,9 @@ fun MessageState(
         Spacer(Modifier.height(16.dp))
         Text(
             text = title,
-            style = MaterialTheme.typography.titleMedium,
+            // Arcade "GAME OVER"-style heading.
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.secondary,
             textAlign = TextAlign.Center
         )
         if (body.isNotBlank()) {

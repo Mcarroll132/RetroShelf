@@ -1,5 +1,8 @@
 package com.example.retroshelf.ui.components
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade styling in this file. See Entry 2 in the AI log.
+
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Card
@@ -22,12 +24,13 @@ import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -51,15 +54,15 @@ fun ItemThumbnail(
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(8.dp))
-            .background(MaterialTheme.colorScheme.primaryContainer),
+            .clip(MaterialTheme.shapes.extraSmall)
+            .background(MaterialTheme.colorScheme.surfaceContainerHigh),
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = category.icon,
             contentDescription = null,
             modifier = Modifier.size(size / 2),
-            tint = MaterialTheme.colorScheme.onPrimaryContainer
+            tint = categoryColor(category)
         )
         if (!coverUrl.isNullOrBlank()) {
             AsyncImage(
@@ -83,13 +86,15 @@ fun ItemCard(
 ) {
     val category = ItemCategory.fromKey(item.category)
 
+    // Arcade look: a flat dark card with a neon border in the category's colour.
     Card(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        border = BorderStroke(2.dp, categoryColor(category))
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
@@ -100,8 +105,7 @@ fun ItemCard(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = item.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -144,7 +148,7 @@ fun SwipeToDelete(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.small)
                     .background(MaterialTheme.colorScheme.errorContainer)
                     .padding(horizontal = 20.dp),
                 contentAlignment = Alignment.CenterEnd
@@ -159,4 +163,14 @@ fun SwipeToDelete(
     ) {
         content()
     }
+}
+
+/** Neon colour for each category, used for card borders. */
+@Composable
+@ReadOnlyComposable
+fun categoryColor(category: ItemCategory): Color = when (category) {
+    ItemCategory.GAME -> MaterialTheme.colorScheme.primary
+    ItemCategory.CONSOLE -> MaterialTheme.colorScheme.tertiary
+    ItemCategory.CONTROLLER -> MaterialTheme.colorScheme.secondary
+    ItemCategory.ACCESSORY -> MaterialTheme.colorScheme.onSurfaceVariant
 }

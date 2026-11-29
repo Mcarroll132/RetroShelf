@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark window background while the app starts in dark mode. -->
-    <style name="Theme.RetroShelf" parent="android:Theme.Material.NoActionBar" />
+    <!-- Same as values/themes.xml: the app is always dark, even in the phone's dark mode.
+         All screens are drawn with Jetpack Compose (see ui/theme). -->
+    <style name="Theme.RetroShelf" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/arcade_background</item>
+    </style>
 </resources>

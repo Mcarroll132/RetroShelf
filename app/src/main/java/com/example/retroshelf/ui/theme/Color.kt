@@ -1,66 +1,43 @@
 package com.example.retroshelf.ui.theme
 
+// Reference: GenAI (Claude, Anthropic) helped write the retro arcade colour palette in this file. See Entry 2 in the AI log.
+
 import androidx.compose.ui.graphics.Color
 
-// Material 3 colour roles for a retro-purple seed colour, with an amber secondary.
-// Light scheme
-val PrimaryLight = Color(0xFF6A3FC4)
-val OnPrimaryLight = Color(0xFFFFFFFF)
-val PrimaryContainerLight = Color(0xFFEADDFF)
-val OnPrimaryContainerLight = Color(0xFF22005D)
-val SecondaryLight = Color(0xFF7C5800)
-val OnSecondaryLight = Color(0xFFFFFFFF)
-val SecondaryContainerLight = Color(0xFFFFDEA6)
-val OnSecondaryContainerLight = Color(0xFF271900)
-val TertiaryLight = Color(0xFF006A63)
-val OnTertiaryLight = Color(0xFFFFFFFF)
-val TertiaryContainerLight = Color(0xFF9EF2E8)
-val OnTertiaryContainerLight = Color(0xFF00201D)
-val ErrorLight = Color(0xFFBA1A1A)
-val OnErrorLight = Color(0xFFFFFFFF)
-val ErrorContainerLight = Color(0xFFFFDAD6)
-val OnErrorContainerLight = Color(0xFF410002)
-val BackgroundLight = Color(0xFFFDF7FF)
-val OnBackgroundLight = Color(0xFF1D1B20)
-val SurfaceLight = Color(0xFFFDF7FF)
-val OnSurfaceLight = Color(0xFF1D1B20)
-val SurfaceVariantLight = Color(0xFFE7E0EB)
-val OnSurfaceVariantLight = Color(0xFF49454E)
-val OutlineLight = Color(0xFF7A757F)
-val OutlineVariantLight = Color(0xFFCAC4CF)
-val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
-val SurfaceContainerLowLight = Color(0xFFF8F2FA)
-val SurfaceContainerLight = Color(0xFFF2ECF4)
-val SurfaceContainerHighLight = Color(0xFFECE6EE)
-val SurfaceContainerHighestLight = Color(0xFFE6E0E9)
+// Retro arcade palette: neon colours on a deep indigo "arcade cabinet" background.
+// Every text colour below has at least 4.5:1 contrast against the surfaces it is used on.
 
-// Dark scheme
-val PrimaryDark = Color(0xFFD2BCFF)
-val OnPrimaryDark = Color(0xFF3B1D8F)
-val PrimaryContainerDark = Color(0xFF522EAB)
-val OnPrimaryContainerDark = Color(0xFFEADDFF)
-val SecondaryDark = Color(0xFFF7BD48)
-val OnSecondaryDark = Color(0xFF412D00)
-val SecondaryContainerDark = Color(0xFF5E4200)
-val OnSecondaryContainerDark = Color(0xFFFFDEA6)
-val TertiaryDark = Color(0xFF82D5CC)
-val OnTertiaryDark = Color(0xFF003733)
-val TertiaryContainerDark = Color(0xFF00504A)
-val OnTertiaryContainerDark = Color(0xFF9EF2E8)
-val ErrorDark = Color(0xFFFFB4AB)
-val OnErrorDark = Color(0xFF690005)
-val ErrorContainerDark = Color(0xFF93000A)
-val OnErrorContainerDark = Color(0xFFFFDAD6)
-val BackgroundDark = Color(0xFF141218)
-val OnBackgroundDark = Color(0xFFE6E0E9)
-val SurfaceDark = Color(0xFF141218)
-val OnSurfaceDark = Color(0xFFE6E0E9)
-val SurfaceVariantDark = Color(0xFF49454E)
-val OnSurfaceVariantDark = Color(0xFFCAC4CF)
-val OutlineDark = Color(0xFF948F99)
-val OutlineVariantDark = Color(0xFF49454E)
-val SurfaceContainerLowestDark = Color(0xFF0F0D13)
-val SurfaceContainerLowDark = Color(0xFF1D1B20)
-val SurfaceContainerDark = Color(0xFF211F24)
-val SurfaceContainerHighDark = Color(0xFF2B292F)
-val SurfaceContainerHighestDark = Color(0xFF36343A)
+// Neon accents
+val NeonPink = Color(0xFFFF4FA3)
+val ArcadeYellow = Color(0xFFFFD23F)
+val NeonMint = Color(0xFF3DF2C4)
+val Lavender = Color(0xFFB9A8FF)
+
+// Backgrounds and surfaces, darkest to lightest
+val CabinetBlack = Color(0xFF0E0A1F)
+val Surface0 = Color(0xFF130E28)
+val Surface1 = Color(0xFF1A1333)
+val Surface2 = Color(0xFF221A40)
+val Surface3 = Color(0xFF2B2150)
+
+// Text
+val ScreenWhite = Color(0xFFF2E9FF)
+
+// Lines
+val GridPurple = Color(0xFF6B5AA6)
+val GridPurpleDim = Color(0xFF3A2A66)
+
+// Containers (dark tints of the accents, with light text on top)
+val PinkContainer = Color(0xFF5C1E45)
+val OnPinkContainer = Color(0xFFFFD6EA)
+// Selected tabs, chips and tonal buttons: arcade purple with pale yellow on top.
+val PurpleContainer = Color(0xFF3D2C7A)
+val OnPurpleContainer = Color(0xFFFFE9A8)
+val MintContainer = Color(0xFF0F4A3C)
+val OnMintContainer = Color(0xFFB8FFEC)
+
+// Errors
+val ErrorRed = Color(0xFFFF6B6B)
+val OnErrorRed = Color(0xFF3A0000)
+val ErrorContainer = Color(0xFF5C1A1A)
+val OnErrorContainer = Color(0xFFFFD9D9)
